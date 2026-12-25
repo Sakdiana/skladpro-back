@@ -6,6 +6,7 @@ use App\Exceptions\ApiException;
 use App\Models\Client;
 use App\Models\ClientMessage;
 use App\Models\ClientProduct;
+use App\Models\Company;
 use App\Models\LinkProduct;
 use App\Models\Setting;
 use App\Support\ApiList;
@@ -35,8 +36,11 @@ class ClientController extends CrudController
         if (! $existing) {
             $data += ['partners' => [], 'integrations' => [], 'wb' => false, 'ozon' => false, 'telegram' => false];
         }
-        if (isset($data['companyId']) && $data['companyId'] === '') {
-            $data['companyId'] = null;
+        if (array_key_exists('companyId', $data)) {
+            $data['companyId'] = ($data['companyId'] === '' || $data['companyId'] === null) ? null : (int) $data['companyId'];
+            if ($data['companyId'] !== null && ! Company::whereKey($data['companyId'])->exists()) {
+                throw new ApiException(422, 'Компания не найдена', ['companyId' => 'Выберите компанию из списка']);
+            }
         }
 
         return $data;

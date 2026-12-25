@@ -111,8 +111,8 @@ class ApiList
         $fn = DB::connection()->getDriverName() === 'sqlite' ? 'ulower' : 'lower';
         $grammar = $query->getQuery()->getGrammar();
         $query->whereRaw(
-            "{$fn}(".$grammar->wrap($query->getModel()->getTable().'.'.$column).') like ?',
-            ['%'.mb_strtolower($value).'%'],
+            "{$fn}(".$grammar->wrap($query->getModel()->getTable().'.'.$column).") like ? escape '!'",
+            ['%'.addcslashes(mb_strtolower($value), '!%_').'%'],
             $boolean,
         );
     }

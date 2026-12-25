@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\ApiException;
 use App\Models\Client;
 use App\Models\Delivery;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,11 @@ class DeliveryController extends CrudController
     protected function normalize(array $data, ?Model $existing): array
     {
         $data['clientId'] = (int) $data['clientId'];
-        $data['client'] = Client::find($data['clientId'])?->name ?? '';
+        $client = Client::find($data['clientId']);
+        if (! $client) {
+            throw new ApiException(422, 'Клиент не найден', ['clientId' => 'Выберите клиента из списка']);
+        }
+        $data['client'] = $client->name;
         $data['cost'] = $this->num($data['cost'] ?? 0);
         if (! $existing) {
             $last = Delivery::pluck('number')->map(fn ($n) => (int) substr($n, 4))->max() ?? 4099;

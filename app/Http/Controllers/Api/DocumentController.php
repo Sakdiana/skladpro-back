@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\ApiException;
 use App\Models\Client;
 use App\Models\Document;
 use App\Support\ApiList;
@@ -19,7 +20,9 @@ class DocumentController extends CrudController
     protected function normalize(array $data, ?Model $existing): array
     {
         $data['clientId'] = (int) $data['clientId'];
-        $this->findOr404(Client::class, $data['clientId']);
+        if (! Client::whereKey($data['clientId'])->exists()) {
+            throw new ApiException(422, 'Клиент не найден', ['clientId' => 'Выберите клиента из списка']);
+        }
         $data['amount'] = $this->num($data['amount'] ?? 0);
         $data['status'] = ($data['status'] ?? '') ?: ($data['type'] === 'Счёт' ? 'unpaid' : 'done');
 

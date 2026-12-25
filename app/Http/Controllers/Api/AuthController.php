@@ -16,7 +16,8 @@ class AuthController extends ApiController
     public function login(Request $request)
     {
         $this->required($request->all(), ['email' => 'Эл. почта', 'password' => 'Пароль']);
-        $user = User::where('email', $request->input('email'))->first();
+        $email = mb_strtolower(trim((string) $request->input('email')));
+        $user = User::whereRaw('lower(email) = ?', [$email])->first();
         if (! $user || ! Hash::check((string) $request->input('password'), $user->password)) {
             throw new ApiException(422, 'Неверная почта или пароль', ['email' => 'Неверная почта или пароль']);
         }
