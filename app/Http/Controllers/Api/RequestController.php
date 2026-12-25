@@ -11,7 +11,7 @@ use App\Support\Defaults;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
-/** Центр заявок: заявки, склады маркетплейсов, типы заявок */
+/** Центр заявок: заявки, склады, типы заявок */
 class RequestController extends CrudController
 {
     protected string $model = RequestType::class;
@@ -117,8 +117,8 @@ class RequestController extends CrudController
 
     public function createWarehouse(Request $request)
     {
-        $this->required($request->all(), ['name' => 'Название', 'marketplace' => 'Маркетплейс']);
-        $w = RequestWarehouse::create([...$request->only('name', 'marketplace'), 'checked' => true]);
+        $this->required($request->all(), ['name' => 'Название']);
+        $w = RequestWarehouse::create(['name' => trim((string) $request->input('name')), 'marketplace' => '', 'checked' => true]);
 
         return response()->json($w->fresh(), 201);
     }

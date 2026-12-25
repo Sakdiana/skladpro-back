@@ -13,7 +13,7 @@ class ClientProduct extends Model
 
     protected $fillable = ['client_id', 'name', 'article', 'category', 'color', 'barcode', 'marketplace', 'size', 'qty', 'status', 'price', 'discount_price', 'fbs_price', 'fbs_cost', 'weight', 'width', 'length', 'height', 'characteristics', 'images', 'extra'];
 
-    protected $hidden = ['created_at', 'updated_at'];
+    protected $hidden = ['created_at', 'updated_at', 'marketplace'];
 
     protected function casts(): array
     {

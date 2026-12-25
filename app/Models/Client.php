@@ -11,9 +11,9 @@ class Client extends Model
 
     protected $table = 'clients';
 
-    protected $fillable = ['country', 'inn', 'org_type', 'name', 'email', 'address', 'phone', 'password', 'director', 'schemes', 'markup', 'company_id', 'storage_service', 'has_bank', 'bank_name', 'bank_location', 'bik', 'ogrnip', 'account', 'corr_account', 'wb', 'ozon', 'telegram', 'partners', 'integrations', 'extra'];
+    protected $fillable = ['country', 'inn', 'org_type', 'name', 'email', 'address', 'phone', 'password', 'director', 'schemes', 'markup', 'company_id', 'storage_service', 'has_bank', 'bank_name', 'bank_location', 'bik', 'ogrnip', 'account', 'corr_account', 'telegram', 'partners', 'integrations', 'extra'];
 
-    protected $hidden = ['created_at', 'updated_at', 'password'];
+    protected $hidden = ['created_at', 'updated_at', 'password', 'wb', 'ozon']; // wb/ozon — старые флаги маркетплейсов, в API не отдаются
 
     protected function casts(): array
     {

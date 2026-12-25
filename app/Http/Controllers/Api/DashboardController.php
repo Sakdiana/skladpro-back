@@ -35,7 +35,7 @@ class DashboardController extends ApiController
                 'time' => $s->date?->format('d.m.Y H:i'),
             ]),
             'clients' => Client::orderByDesc('id')->limit(5)->get()->map(fn (Client $c) => [
-                'id' => $c->id, 'name' => $c->name, 'phone' => $c->phone, 'wb' => $c->wb, 'ozon' => $c->ozon ?: 'warn',
+                'id' => $c->id, 'name' => $c->name, 'phone' => $c->phone,
             ]),
             'fbs' => [
                 'totals' => [

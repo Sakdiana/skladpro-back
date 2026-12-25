@@ -99,10 +99,6 @@ Route::middleware(OptionalAuth::class)->group(function () use ($crud) {
     Route::get('/clients/{id}/products', [ClientController::class, 'products']);
     Route::post('/clients/{id}/products', [ClientController::class, 'createProduct']);
     Route::put('/clients/{id}/products/bulk', [ClientController::class, 'bulkUpdateProducts']);
-    Route::post('/clients/{id}/products/sync', [ClientController::class, 'syncProducts']);
-    Route::get('/clients/{id}/link-products', [ClientController::class, 'linkProducts']);
-    Route::post('/clients/{id}/link-products/auto', [ClientController::class, 'autoLink']);
-    Route::put('/link-products/{productId}', [ClientController::class, 'toggleLink']);
     Route::get('/clients/{id}/documents', [DocumentController::class, 'byClient']);
     $crud('/clients', ClientController::class);
     $crud('/characteristics', CharacteristicController::class);

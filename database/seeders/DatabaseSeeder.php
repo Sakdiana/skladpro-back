@@ -15,7 +15,6 @@ use App\Models\Delivery;
 use App\Models\Document;
 use App\Models\Employee;
 use App\Models\Event;
-use App\Models\LinkProduct;
 use App\Models\Notification;
 use App\Models\Product;
 use App\Models\RequestType;
@@ -88,7 +87,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // ---------- Услуги и товары ----------
-        $services = ['Доставка до склада Ozon за 4-6 паллет', 'Доставка до склада Wildberries за 1-3 паллет', 'Маркировка товара', 'Упаковка в зип-пакет', 'Хранение паллеты (сутки)', 'Приёмка и пересчёт'];
+        $services = ['Доставка до склада за 4-6 паллет', 'Доставка до склада за 1-3 паллет', 'Маркировка товара', 'Упаковка в зип-пакет', 'Хранение паллеты (сутки)', 'Приёмка и пересчёт'];
         $sPrice = [7000, 5000, 15, 20, 120, 10];
         $sCost = [3500, 2500, 7, 10, 60, 5];
         for ($i = 0; $i < 24; $i++) {
@@ -119,10 +118,9 @@ class DatabaseSeeder extends Seeder
                 'markup' => '', 'company_id' => 1, 'storage_service' => '', 'has_bank' => true,
                 'bank_name' => 'АО «Демо Банк»', 'bank_location' => 'Россия', 'bik' => '044500000', 'ogrnip' => '300000000000001',
                 'account' => '4080281000000000000'.$i, 'corr_account' => '30101810000000000001',
-                'wb' => $i !== 2, 'ozon' => $i === 1, 'telegram' => $i !== 1,
+                'telegram' => $i !== 1,
                 'partners' => [],
                 'integrations' => [
-                    'wbKey' => '', 'ozonClientId' => '', 'ozonKey' => '', 'uzumSellerId' => '', 'uzumDoc' => null,
                     'telegramGroups' => [], 'fargoLogin' => '', 'fargoPassword' => '', 'tildaName' => '', 'tildaProduct' => '', 'tildaUrls' => [],
                 ],
             ]);
@@ -137,7 +135,6 @@ class DatabaseSeeder extends Seeder
                 'category' => ['Свитшоты', 'Худи', 'Кроссовки', 'Футболки'][$k],
                 'color' => ['черный', 'серый', 'фиолетовый', 'белый'][$k],
                 'barcode' => (string) (2037516749343 + $i),
-                'marketplace' => $i % 5 === 4 ? 'Ozon' : 'Wildberries',
                 'size' => ['XL', 'L', '42', 'M'][$k],
                 'qty' => 50, 'status' => $i % 9 === 8 ? 'archived' : 'active',
                 'price' => 12000, 'discount_price' => 12000, 'fbs_price' => 12000, 'fbs_cost' => 12000,
@@ -145,13 +142,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        for ($i = 0; $i < 24; $i++) {
-            LinkProduct::create([
-                'client_id' => ($i % 3) + 1, 'kind' => $i % 2 ? 'shoe' : 'cloth',
-                'barcode' => (string) (2037862623342 + $i), 'article' => $i % 2 ? 'dunk purple' : 'Свит-стоник',
-                'marketplace' => $i % 4 === 3 ? 'Ozon' : 'Wildberries', 'linked' => $i % 5 === 0,
-            ]);
-        }
 
         foreach (['Элемент диагностики', 'Разъемы', 'ИКПУ', 'Версия смартфона', 'Мощность вспышки, Дж', 'Подакцизные товары', 'Особенности штекера/кабеля', 'Наличие микрофона', 'Вид микрофона гарнитуры', 'Опции управления', 'Состав', 'Страна производства'] as $name) {
             Characteristic::create(['name' => $name]);
@@ -185,12 +175,12 @@ class DatabaseSeeder extends Seeder
                 'read' => $i > 4,
             ]);
         }
-        Event::create(['date' => $this->daysAgo(-3, 10, 0)->toDateString(), 'title' => 'Фаррух Ниязов', 'subtitle' => 'Водитель', 'type' => 'delivery', 'time' => '10:00', 'note' => 'Доставка на склад Wildberries']);
+        Event::create(['date' => $this->daysAgo(-3, 10, 0)->toDateString(), 'title' => 'Фаррух Ниязов', 'subtitle' => 'Водитель', 'type' => 'delivery', 'time' => '10:00', 'note' => 'Доставка заказа клиенту']);
         Event::create(['date' => $this->daysAgo(-1, 14, 0)->toDateString(), 'title' => 'Азизбек Умаров', 'subtitle' => 'Сотрудник', 'type' => 'shift', 'time' => '09:00']);
         Event::create(['date' => $this->daysAgo(6, 9, 0)->toDateString(), 'title' => 'Ольга Смирнова', 'subtitle' => 'Кладовщик', 'type' => 'acceptance', 'time' => '09:00', 'note' => 'Приёмка товара от клиента']);
 
         // ---------- Центр заявок ----------
-        $typeNames = ['1. Забор груза', '2.1 Приемка без согласования маркировки (Этикетки будут наклеены из карточки товара)', '3. Доставка на склад МП', '4. Возврат с МП'];
+        $typeNames = ['1. Забор груза', '2.1 Приемка без согласования маркировки (Этикетки будут наклеены из карточки товара)', '3. Доставка на склад', '4. Возврат на склад'];
         foreach ($typeNames as $i => $name) {
             RequestType::create([
                 'name' => $name,
@@ -209,10 +199,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
         foreach (self::CITIES as $i => $name) {
-            RequestWarehouse::create(['name' => $name, 'marketplace' => 'wb', 'checked' => $i % 3 === 1 || $i % 5 === 4]);
-        }
-        foreach (array_slice(self::CITIES, 0, 10) as $i => $name) {
-            RequestWarehouse::create(['name' => $name, 'marketplace' => 'ozon', 'checked' => $i % 3 === 1]);
+            RequestWarehouse::create(['name' => $name, 'marketplace' => '', 'checked' => $i % 3 === 1 || $i % 5 === 4]);
         }
         RequestWarehouse::create(['name' => 'Транспортная компания', 'marketplace' => 'tk', 'checked' => false]);
 

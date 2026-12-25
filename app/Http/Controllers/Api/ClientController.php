@@ -7,7 +7,6 @@ use App\Models\Client;
 use App\Models\ClientMessage;
 use App\Models\ClientProduct;
 use App\Models\Company;
-use App\Models\LinkProduct;
 use App\Models\Setting;
 use App\Support\ApiList;
 use App\Support\Defaults;
@@ -34,7 +33,7 @@ class ClientController extends CrudController
             $data['password'] = $password;
         }
         if (! $existing) {
-            $data += ['partners' => [], 'integrations' => [], 'wb' => false, 'ozon' => false, 'telegram' => false];
+            $data += ['partners' => [], 'integrations' => [], 'telegram' => false];
         }
         if (array_key_exists('companyId', $data)) {
             $data['companyId'] = ($data['companyId'] === '' || $data['companyId'] === null) ? null : (int) $data['companyId'];
@@ -111,8 +110,6 @@ class ClientController extends CrudController
         $client = $this->findOr404(Client::class, $id);
         $integrations = array_replace((array) $client->integrations, $request->all());
         $client->integrations = $integrations;
-        $client->wb = ! empty($integrations['wbKey']) || $client->wb;
-        $client->ozon = (! empty($integrations['ozonKey']) && ! empty($integrations['ozonClientId'])) || $client->ozon;
         $client->save();
 
         return $client->fresh();
@@ -148,7 +145,7 @@ class ClientController extends CrudController
                 'color' => $body['color'] ?? '',
                 'characteristics' => $body['characteristics'] ?? [],
                 'images' => $body['images'] ?? [],
-                'marketplace' => $body['marketplace'] ?? 'Wildberries',
+                'marketplace' => '', // маркетплейсы убраны; колонка осталась в базе
                 'status' => 'active',
                 'qty' => 0,
                 'size' => (string) ($sz['size'] ?? ''),
@@ -182,44 +179,5 @@ class ClientController extends CrudController
         }
 
         return ['ok' => true];
-    }
-
-    /** POST /clients/{id}/products/sync — синхронизация с маркетплейсами (заглушка) */
-    public function syncProducts($id)
-    {
-        $this->findOr404(Client::class, $id);
-
-        return ['synced' => ClientProduct::where('client_id', $id)->count()];
-    }
-
-    // ---------- Привязка продуктов ----------
-
-    public function linkProducts(Request $request, $id)
-    {
-        $this->findOr404(Client::class, $id);
-        $linked = $request->query('linked');
-        $query = LinkProduct::where('client_id', $id);
-        if ($linked === 'yes' || $linked === 'true') {
-            $query->where('linked', true);
-        } elseif ($linked === 'no' || $linked === 'false') {
-            $query->where('linked', false);
-        }
-
-        return ApiList::paginate($query, $request, ['barcode', 'article'], ignore: ['linked']);
-    }
-
-    public function toggleLink($productId)
-    {
-        $p = $this->findOr404(LinkProduct::class, $productId);
-        $p->update(['linked' => ! $p->linked]);
-
-        return $p->fresh();
-    }
-
-    public function autoLink($id)
-    {
-        $this->findOr404(Client::class, $id);
-
-        return ['linked' => LinkProduct::where('client_id', $id)->where('linked', false)->update(['linked' => true])];
     }
 }
